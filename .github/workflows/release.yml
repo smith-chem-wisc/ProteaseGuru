@@ -12,6 +12,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write   # required to attach the app zip to the GitHub Release
+      id-token: write   # required for NuGet trusted publishing (OIDC)
     steps:
       - uses: actions/checkout@v4
         with:
@@ -45,11 +46,17 @@ jobs:
           $version = &git describe --tags
           dotnet test --configuration Release /p:Version=${version} --no-build
           
+      - name: Authenticate to NuGet (Trusted Publishing)
+        id: nuget-login
+        uses: NuGet/login@v1
+        with:
+          user: NicBollis
+          
       - name: Pack and Push NuGet Package
         run: |
           $version = &git describe --tags
           nuget pack ProteaseGuru.nuspec -Version ${version} -Properties Configuration=Release
-          dotnet nuget push ProteaseGuru.${version}.nupkg --source https://api.nuget.org/v3/index.json --api-key ${env:NUGET_API_KEY}
+          dotnet nuget push ProteaseGuru.${version}.nupkg --source https://api.nuget.org/v3/index.json --api-key ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
         env:
           NUGET_API_KEY: ${{ secrets.NUGET_KEY }}
 
