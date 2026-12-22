@@ -37,4 +37,20 @@ public static class MzLibExtensions
 
         return sb.ToString();
     }
+
+    /// <summary>
+    /// Builds the motif string <see cref="DigestionMotif.ParseDigestionMotifsFromString"/> reads for a protease that cuts
+    /// at each of <paramref name="cleavageSites"/>, after it for cleavage terminus "C" and before it for "N", unless one of
+    /// <paramref name="preventingSites"/> follows. Each site gets one motif per blocker (K[P]|,K[E]|), because mzLib reads
+    /// only the first blocker of K[P][E]|. Any other terminus gives an empty string.
+    /// </summary>
+    public static string BuildMotifString(IEnumerable<string> cleavageSites, IEnumerable<string> preventingSites, string? cleavageTerminus)
+    {
+        if (cleavageTerminus is not ("C" or "N"))
+            return "";
+
+        var blockers = preventingSites.Select(site => "[" + site + "]").DefaultIfEmpty("").ToList();
+        return string.Join(",", cleavageSites.SelectMany(site => blockers.Select(blocker =>
+            cleavageTerminus == "C" ? site + blocker + "|" : "|" + site + blocker)));
+    }
 }

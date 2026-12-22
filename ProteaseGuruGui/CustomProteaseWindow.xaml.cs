@@ -91,57 +91,7 @@ namespace ProteaseGuru.Gui
                 singlePreventionSites = allResiduesStoppingCleavage.Split(',').Where(s => !s.ToString().IsNullOrEmptyOrWhiteSpace()).ToList();
             }
 
-            if (cleavageTerminus == "C")
-            {
-                string cleavageMotif = "";
-                var residues = singleCleavageSites.Count();
-                var count = 1;
-                foreach (var residue in singleCleavageSites)
-                {
-                    cleavageMotif += residue;
-                    if (singlePreventionSites.Count() != 0)
-                    {
-                        foreach (var prevent in singlePreventionSites)
-                        {
-                            cleavageMotif += "[" + prevent + "]";
-                        }
-                    }
-                    if (count < residues)
-                    {
-                        cleavageMotif += "|,";
-                        count++;
-                    }
-                    else if (count == residues)
-                    {
-                        cleavageMotif += "|";
-                    }
-
-                }
-                proteaseInfo += cleavageMotif;
-            }
-            else if (cleavageTerminus == "N")
-            {
-                string cleavageMotif = "";
-                var residues = singleCleavageSites.Count();
-                var count = 1;
-                foreach (var residue in singleCleavageSites)
-                {
-                    cleavageMotif += "|" + residue;
-                    if (singlePreventionSites.Count() != 0)
-                    {
-                        foreach (var prevent in singlePreventionSites)
-                        {
-                            cleavageMotif += "[" + prevent + "]";
-                        }
-                    }
-                    if (count < residues)
-                    {
-                        cleavageMotif += ",";
-                        count++;
-                    }
-                }
-                proteaseInfo += cleavageMotif;
-            }
+            proteaseInfo += MzLibExtensions.BuildMotifString(singleCleavageSites, singlePreventionSites, cleavageTerminus);
             if (modName != "")
             {
                 proteaseInfo += "\t" + "\t" + "\t" + cleavageSpecificity + "\t" + psiAccession + "\t" + psiNames + "\t" + "\t" + modName;
